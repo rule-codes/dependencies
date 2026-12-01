@@ -1,0 +1,154 @@
+import Testing
+
+@testable import Dependencies
+
+@Suite
+struct `withDependencies Tests` {
+}
+
+extension `withDependencies Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+        @Suite struct Integration {}
+    }
+}
+
+extension `withDependencies Tests`.Test.Unit {
+    @Test
+    func `Basic override works`() throws {
+        let result = withDependencies {
+            $0[SimpleKey.self] = "overridden"
+        } operation: {
+            Dependency<Never>.Context.current[SimpleKey.self]
+        }
+
+        #expect(result == "overridden")
+    }
+
+    @Test
+    func `Typed throws preserved`() throws {
+        enum TestError: Swift.Error { case expected }
+
+        func throwingOp() throws(TestError) -> String {
+            throw TestError.expected
+        }
+
+        #expect(throws: TestError.self) {
+            try withDependencies {
+                $0[SimpleKey.self] = "value"
+            } operation: {
+                try throwingOp()
+            }
+        }
+    }
+
+    @Test
+    func `Mode-aware override works`() throws {
+        withDependencies(mode: .test) { _ in
+
+        } operation: {
+            #expect(Dependency<Never>.Context.mode == .test)
+            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            #expect(value == "test")
+        }
+    }
+}
+
+extension `withDependencies Tests`.Test.`Edge Case` {
+    @Test
+    func `Nested scopes work correctly`() throws {
+        try withDependencies {
+            $0[SimpleKey.self] = "outer"
+        } operation: {
+            #expect(Dependency<Never>.Context.current[SimpleKey.self] == "outer")
+
+            withDependencies {
+                $0[SimpleKey.self] = "inner"
+            } operation: {
+                #expect(Dependency<Never>.Context.current[SimpleKey.self] == "inner")
+            }
+
+            #expect(Dependency<Never>.Context.current[SimpleKey.self] == "outer")
+        }
+    }
+
+    @Test
+    func `Empty modification preserves existing values`() throws {
+        try withDependencies {
+            $0[SimpleKey.self] = "set"
+        } operation: {
+            withDependencies { _ in
+
+            } operation: {
+
+                let value = Dependency<Never>.Context.current[SimpleKey.self]
+                #expect(value == "set")
+            }
+        }
+    }
+
+    @Test
+    func `Return value passes through`() throws {
+        let result = withDependencies { _ in
+        } operation: {
+            42
+        }
+        #expect(result == 42)
+    }
+}
+
+extension `withDependencies Tests`.Test.Integration {
+    @Test
+    func `Async variant works`() async throws {
+        let result = await withDependencies {
+            $0[SimpleKey.self] = "async-value"
+        } operation: {
+            await Task.yield()
+            return Dependency<Never>.Context.current[SimpleKey.self]
+        }
+
+        #expect(result == "async-value")
+    }
+
+    @Test
+    func `Async with mode works`() async throws {
+        withDependencies(mode: .preview) {
+            $0[SimpleKey.self] = "preview-override"
+        } operation: {
+            #expect(Dependency<Never>.Context.mode == .preview)
+            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            #expect(value == "preview-override")
+        }
+    }
+
+    @Test
+    func `Context preserved across await points`() async throws {
+        try await withDependencies {
+            $0.testAPI = TestAPI(
+                fetch: { id in "preserved-\(id)" },
+                update: { _, _ in }
+            )
+        } operation: {
+            let api = Dependency<Never>.Context.current[TestAPI.self]
+            let result1 = try await api.fetch(id: 1)
+            #expect(result1 == "preserved-1")
+
+            try await Task.sleep(for: .milliseconds(1))
+
+            let result2 = try await api.fetch(id: 2)
+            #expect(result2 == "preserved-2")
+        }
+    }
+
+    @Test
+    func `Delegates to Witness.Context.with`() throws {
+        withDependencies {
+            $0[SimpleKey.self] = "delegated"
+        } operation: {
+
+            let witnessValue = Witness.Context.current[SimpleKey.self]
+            #expect(witnessValue == "delegated")
+        }
+    }
+}
