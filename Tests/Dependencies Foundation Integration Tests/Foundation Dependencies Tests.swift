@@ -715,7 +715,7 @@ extension Test {
 
             let nextMonth = try #require(nextMonthResult)
             #expect(!nextMonth.isThisMonth)
-            #expect(nextMonth.isThisYear)
+            #expect(nextMonth.isThisYear == (Calendar.current.component(.month, from: now) != 12))
 
             let nextYearResult: Date? = now + 1.year
 
