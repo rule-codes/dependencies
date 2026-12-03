@@ -20,6 +20,6 @@ struct `Dependency.Values.EnvironmentKey Tests` {
     @Test(.dependencies { $0.environment = Environment.Snapshot(["PORT": "8080"]) })
     func `a test sets the variables it needs`() {
         @Dependency({ $0.environment }) var environment
-        #expect(environment.int("PORT") == 8080)
+        #expect(environment["PORT"].flatMap(Int.init) == 8080)
     }
 }
