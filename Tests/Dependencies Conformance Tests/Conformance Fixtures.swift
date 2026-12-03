@@ -105,3 +105,9 @@ struct RecordingClock: Clock.Nonsending {
         sleeps.append(deadline.offset)
     }
 }
+
+/// An actor of its own. A test that awaits `visit()` crosses a real suspension point onto another executor, where the
+/// dependencies in scope must survive.
+actor Elsewhere {
+    func visit() {}
+}

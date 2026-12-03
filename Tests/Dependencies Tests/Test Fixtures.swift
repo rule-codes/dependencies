@@ -1,4 +1,5 @@
 public import Dependencies
+import Synchronization
 import Testing
 
 @Witness
@@ -147,11 +148,14 @@ extension CountingClient {
     }
 }
 
-private final class UnsafeCurrentValueContainer<Value>: @unchecked Sendable {
-    var value: Value
+/// A count that each call of a `CountingClient` raises by one.
+private final class CallCount: Sendable {
+    let raw = Atomic<Int>(0)
+}
 
-    init(_ value: Value) {
-        self.value = value
+extension CallCount {
+    func increment() -> Int {
+        raw.wrappingAdd(1, ordering: .relaxed).newValue
     }
 }
 
@@ -159,19 +163,13 @@ private enum CountingKey: Dependency.Key {}
 
 extension CountingKey {
     static var liveValue: CountingClient {
-        let count = UnsafeCurrentValueContainer(0)
-        return CountingClient {
-            count.value += 1
-            return count.value
-        }
+        let count = CallCount()
+        return CountingClient { count.increment() }
     }
 
     static var testValue: CountingClient {
-        let count = UnsafeCurrentValueContainer(0)
-        return CountingClient {
-            count.value += 1
-            return count.value
-        }
+        let count = CallCount()
+        return CountingClient { count.increment() }
     }
 }
 
@@ -180,4 +178,10 @@ extension Dependency.Values {
         get { self[CountingKey.self] }
         set { self[CountingKey.self] = newValue }
     }
+}
+
+/// An actor of its own. A test that awaits `visit()` crosses a real suspension point onto another executor, where the
+/// dependencies in scope must survive.
+actor Elsewhere {
+    func visit() {}
 }

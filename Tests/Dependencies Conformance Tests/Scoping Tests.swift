@@ -100,14 +100,14 @@ struct `Scoping Tests` {
         await withDependencies {
             $0.greeting = "outer"
         } operation: {
-            await Task.yield()
+            await Elsewhere().visit()
             await withDependencies {
                 $0.greeting = "inner"
             } operation: {
-                await Task.yield()
+                await Elsewhere().visit()
                 #expect(greeting == "inner")
             }
-            await Task.yield()
+            await Elsewhere().visit()
             #expect(greeting == "outer")
         }
         #expect(greeting == "test greeting")

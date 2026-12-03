@@ -63,7 +63,7 @@ extension `Isolation Tests`.`Isolation`.Test.`Edge Case` {
                     await withDependencies {
                         $0.simple = "task-\(i)"
                     } operation: {
-                        await Task.yield()
+                        await Elsewhere().visit()
 
                         let value = Dependency<Never>.Context.current.simple
                         #expect(value == "task-\(i)")
@@ -164,7 +164,7 @@ extension `Isolation Tests`.`Isolation`.Test.Integration {
                         await withDependencies {
                             $0.simple = "group-child-\(i)"
                         } operation: {
-                            await Task.yield()
+                            await Elsewhere().visit()
                             return Dependency<Never>.Context.current.simple
                         }
                     }

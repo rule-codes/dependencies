@@ -104,7 +104,7 @@ extension `withDependencies Tests`.Test.Integration {
         let result = await withDependencies {
             $0[SimpleKey.self] = "async-value"
         } operation: {
-            await Task.yield()
+            await Elsewhere().visit()
             return Dependency<Never>.Context.current[SimpleKey.self]
         }
 
@@ -134,7 +134,7 @@ extension `withDependencies Tests`.Test.Integration {
             let result1 = try await api.fetch(id: 1)
             #expect(result1 == "preserved-1")
 
-            try await Task.sleep(for: .milliseconds(1))
+            await Elsewhere().visit()
 
             let result2 = try await api.fetch(id: 2)
             #expect(result2 == "preserved-2")

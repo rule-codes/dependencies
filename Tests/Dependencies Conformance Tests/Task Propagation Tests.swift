@@ -23,7 +23,7 @@ struct `Task Propagation Tests` {
             $0.greeting = "captured at creation"
         } operation: {
             Task {
-                await Task.yield()
+                await Elsewhere().visit()
                 return Dependency<Never>.Context.current.greeting
             }
         }
@@ -109,7 +109,7 @@ struct `Task Propagation Tests` {
                     await withDependencies {
                         $0.number = index
                     } operation: {
-                        await Task.yield()
+                        await Elsewhere().visit()
                         return Dependency<Never>.Context.current.number
                     }
                 }

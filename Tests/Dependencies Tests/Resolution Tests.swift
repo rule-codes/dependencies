@@ -119,7 +119,7 @@ extension `Resolution Tests`.`Resolution`.Test.Integration {
         await withDependencies {
             $0.simple = "async-value"
         } operation: {
-            await Task.yield()
+            await Elsewhere().visit()
 
             let value = Dependency<Never>.Context.current.simple
             #expect(value == "async-value")

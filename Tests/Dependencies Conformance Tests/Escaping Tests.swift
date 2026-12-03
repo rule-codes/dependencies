@@ -74,7 +74,7 @@ struct `Escaping Tests` {
             withEscapedDependencies { $0 }
         }
         let value = await continuation.yield {
-            await Task.yield()
+            await Elsewhere().visit()
             return Dependency<Never>.Context.current.greeting
         }
         #expect(value == "async captured")

@@ -118,7 +118,7 @@ extension `Dependency Tests`.Test.Integration {
             let result1 = try await consumer.fetchFromAPI(id: 1)
             #expect(result1 == "async-result-1")
 
-            try await Task.sleep(for: .milliseconds(1))
+            await Elsewhere().visit()
 
             let result2 = try await consumer.fetchFromAPI(id: 2)
             #expect(result2 == "async-result-2")

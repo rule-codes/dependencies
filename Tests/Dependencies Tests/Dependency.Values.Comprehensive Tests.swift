@@ -112,8 +112,8 @@ extension `__DependencyValues Tests`.Test.Comprehensive.`Edge Case` {
 
     @Test
     func `Reference types share identity`() {
-        final class RefType: @unchecked Sendable {
-            var value: Int
+        final class RefType: Sendable {
+            let value: Int
             init(value: Int) { self.value = value }
         }
 
@@ -207,7 +207,7 @@ extension `__DependencyValues Tests`.Test.Comprehensive.Integration {
         let result = await withDependencies {
             $0.simple = "async-result"
         } operation: {
-            await Task.yield()
+            await Elsewhere().visit()
             return Dependency<Never>.Context.current.simple
         }
 
@@ -222,7 +222,7 @@ extension `__DependencyValues Tests`.Test.Comprehensive.Integration {
             try await withDependencies {
                 $0.simple = "will-throw-async"
             } operation: {
-                await Task.yield()
+                await Elsewhere().visit()
                 throw AsyncTestError()
             }
         }
@@ -243,25 +243,18 @@ extension `__DependencyValues Tests`.Test.Comprehensive.Integration {
 
     @Test
     func `Context propagates through detached tasks with continuation`() async throws {
-        final class Box: @unchecked Sendable {
-            var value: String?
-        }
-        let box = Box()
-
         await withDependencies {
             $0.simple = "detached-propagated"
         } operation: {
-            _ = Dependency<Never>.Context.withEscaped { continuation in
+            let task = Dependency<Never>.Context.withEscaped { continuation in
                 Task.detached {
                     continuation.yield {
-                        box.value = Dependency<Never>.Context.current.simple
+                        Dependency<Never>.Context.current.simple
                     }
                 }
             }
 
-            try? await Task.sleep(for: .milliseconds(100))
-
-            #expect(box.value == "detached-propagated")
+            #expect(await task.value == "detached-propagated")
         }
     }
 }

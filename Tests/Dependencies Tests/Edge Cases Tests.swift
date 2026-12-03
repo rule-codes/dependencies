@@ -76,7 +76,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.Unit {
 extension `Edge Cases Tests`.`Edge Cases`.Test.`Edge Case` {
     @Test
     func `Deeply nested model hierarchy`() {
-        class NestedModel: @unchecked Sendable {
+        final class NestedModel: Sendable {
             func getIntValue() -> Int {
                 Dependency<Never>.Context.current.intValue
             }
@@ -167,7 +167,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.`Edge Case` {
             try await withDependencies {
                 $0.intValue = 99
             } operation: {
-                await Task.yield()
+                await Elsewhere().visit()
                 throw AsyncError()
             }
         }
