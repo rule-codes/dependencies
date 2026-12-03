@@ -42,12 +42,13 @@ let package = Package(
         .trait(name: "Time", description: "Time integration"),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Coder", "Parser", "Serializer"]),
         .package(url: "https://github.com/rule-codes/clock", branch: "main"),
         .package(url: "https://github.com/rule-codes/witnesses", branch: "main"),
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9945", branch: "main"),
+        .package(url: "https://github.com/rule-codes/microsoft-windows-32", branch: "main"),
         .package(url: "https://github.com/rule-codes/foundation-extensions", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
@@ -76,6 +77,16 @@ let package = Package(
                 .target(name: "Dependencies"),
                 .product(name: "Witnesses", package: "witnesses"),
                 .product(name: "Time", package: "time"),
+                .product(
+                    name: "ISO 9945 Kernel Time",
+                    package: "iso-9945",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
+                .product(
+                    name: "Windows 32 Kernel Time",
+                    package: "microsoft-windows-32",
+                    condition: .when(platforms: [.windows])
+                ),
             ],
             path: "Sources/Dependencies Time Integration"
         ),
@@ -98,8 +109,7 @@ let package = Package(
         .target(
             name: "Dependencies Test Support",
             dependencies: [
-                .target(name: "Dependencies"),
-                .product(name: "Witnesses", package: "witnesses"),
+                .target(name: "Dependencies")
             ],
             path: "Tests/Support"
         ),
@@ -161,17 +171,15 @@ let package = Package(
 )
 
 for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
-    let ecosystem: [SwiftSetting] = [
-        .strictMemorySafety(),
-        .enableUpcomingFeature("ExistentialAny"),
-        .enableUpcomingFeature("InternalImportsByDefault"),
-        .enableUpcomingFeature("MemberImportVisibility"),
-        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-        .enableExperimentalFeature("Lifetimes"),
-        .enableUpcomingFeature("InferIsolatedConformances"),
-    ]
-
-    let package: [SwiftSetting] = []
-
-    target.swiftSettings = (target.swiftSettings ?? []) + ecosystem + package
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
 }

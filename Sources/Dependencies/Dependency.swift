@@ -17,16 +17,15 @@ public struct Dependency<Value: Sendable>: Sendable {
     @usableFromInline
     internal let line: UInt
 
+    /// Reads the dependency through a key path the caller holds. A key path literal takes the closure initializer.
+    @_disfavoredOverload
     @inlinable
     public init(
-        _ keyPath: any KeyPath<__DependencyValues, Value> & Sendable,
+        _ keyPath: some KeyPath<__DependencyValues, Value> & Sendable,
         fileID: StaticString = #fileID,
         line: UInt = #line
     ) {
-        self.read = { $0[keyPath: keyPath] }
-        self.initial = __DependencyContext.current
-        self.fileID = fileID
-        self.line = line
+        self.init({ $0[keyPath: keyPath] }, fileID: fileID, line: line)
     }
 
     @inlinable
@@ -41,7 +40,7 @@ public struct Dependency<Value: Sendable>: Sendable {
         self.line = line
     }
 
-    /// Reads the dependency through a closure, the form Embedded Swift accepts, where key paths are not.
+    /// Reads the dependency through a closure. A key path literal, `@Dependency(\.value)`, converts to this closure.
     @inlinable
     public init(
         _ read: @escaping @Sendable (__DependencyValues) -> Value,
@@ -63,6 +62,8 @@ public struct Dependency<Value: Sendable>: Sendable {
 
 extension Dependency {
     public typealias Values = __DependencyValues
+
+    public typealias Continuation = Witness.Context.Escaped
 
     public typealias Context = __DependencyContext
 }

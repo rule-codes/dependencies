@@ -57,8 +57,8 @@ extension `Isolation Tests`.`Isolation`.Test.`Edge Case` {
     func `Concurrent scopes are isolated`() async {
         let iterations = 10
 
-        await withThrowingTaskGroup(of: Void.self) { group in
-            for i in 0..<iterations {
+        await withTaskGroup(of: Void.self) { group in
+            (0..<iterations).forEach { i in
                 group.addTask {
                     await withDependencies {
                         $0.simple = "task-\(i)"
@@ -71,7 +71,7 @@ extension `Isolation Tests`.`Isolation`.Test.`Edge Case` {
                 }
             }
 
-            try? await group.waitForAll()
+            await group.waitForAll()
         }
     }
 
@@ -159,7 +159,7 @@ extension `Isolation Tests`.`Isolation`.Test.Integration {
             $0.simple = "group-root"
         } operation: {
             let results = await withTaskGroup(of: String.self) { group in
-                for i in 0..<3 {
+                (0..<3).forEach { i in
                     group.addTask {
                         await withDependencies {
                             $0.simple = "group-child-\(i)"

@@ -104,7 +104,7 @@ struct `Task Propagation Tests` {
     @Test
     func `Task group children override independently`() async {
         let values = await withTaskGroup(of: Int.self) { group in
-            for index in 0..<8 {
+            (0..<8).forEach { index in
                 group.addTask {
                     await withDependencies {
                         $0.number = index

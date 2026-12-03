@@ -97,7 +97,7 @@ struct `Preparation Tests` {
     @Test
     func `A throwing preparation propagates its error`() {
         #expect(throws: Failure.expected) {
-            try prepareDependencies { _ -> Void in
+            try prepareDependencies { _ in
                 throw Failure.expected
             }
         }

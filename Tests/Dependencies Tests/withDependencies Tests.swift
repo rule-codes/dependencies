@@ -58,7 +58,7 @@ extension `withDependencies Tests`.Test.Unit {
 extension `withDependencies Tests`.Test.`Edge Case` {
     @Test
     func `Nested scopes work correctly`() throws {
-        try withDependencies {
+        withDependencies {
             $0[SimpleKey.self] = "outer"
         } operation: {
             #expect(Dependency<Never>.Context.current[SimpleKey.self] == "outer")
@@ -75,7 +75,7 @@ extension `withDependencies Tests`.Test.`Edge Case` {
 
     @Test
     func `Empty modification preserves existing values`() throws {
-        try withDependencies {
+        withDependencies {
             $0[SimpleKey.self] = "set"
         } operation: {
             withDependencies { _ in

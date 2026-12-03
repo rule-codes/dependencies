@@ -28,26 +28,26 @@
         @Suite(.dependencies)
         struct `Single Dependency Override` {
 
-            @Test("dependency trait overrides via KeyPath", .dependency(\.simple, "trait-override"))
-            func `keyPathOverride`() {
+            @Test(.dependency(\.simple, "trait-override"))
+            func `dependency trait overrides via KeyPath`() {
                 @Dependency(\.simple) var simple
                 #expect(simple == "trait-override")
             }
 
-            @Test("dependency trait overrides int value", .dependency(\.intValue, 999))
-            func `intOverride`() {
+            @Test(.dependency(\.intValue, 999))
+            func `dependency trait overrides int value`() {
                 @Dependency(\.intValue) var intValue
                 #expect(intValue == 999)
             }
 
-            @Test("dependency trait with nil optional", .dependency(\.optionalValue, nil))
-            func `nilOptionalOverride`() {
+            @Test(.dependency(\.optionalValue, nil))
+            func `dependency trait with nil optional`() {
                 @Dependency(\.optionalValue) var optionalValue
                 #expect(optionalValue == nil)
             }
 
-            @Test("dependency trait with some optional", .dependency(\.optionalValue, "some-value"))
-            func `someOptionalOverride`() {
+            @Test(.dependency(\.optionalValue, "some-value"))
+            func `dependency trait with some optional`() {
                 @Dependency(\.optionalValue) var optionalValue
                 #expect(optionalValue == "some-value")
             }
@@ -59,14 +59,13 @@
         struct `Multiple Dependencies Override` {
 
             @Test(
-                "dependencies closure overrides multiple values",
                 .dependencies {
                     $0.simple = "multi-1"
                     $0.intValue = 42
                     $0.stringValue = "multi-2"
                 }
             )
-            func `multipleOverrides`() {
+            func `dependencies closure overrides multiple values`() {
                 @Dependency(\.simple) var simple
                 @Dependency(\.intValue) var intValue
                 @Dependency(\.stringValue) var stringValue
@@ -77,7 +76,6 @@
             }
 
             @Test(
-                "dependencies closure can override witness types",
                 .dependencies {
                     $0.testAPI = TestAPI(
                         fetch: { _ in "custom-fetch" },
@@ -85,7 +83,7 @@
                     )
                 }
             )
-            func `witnessOverride`() async throws {
+            func `dependencies closure can override witness types`() async throws {
                 @Dependency(\.testAPI) var api
                 let result = try await api.fetch(id: 1)
                 #expect(result == "custom-fetch")
@@ -109,16 +107,16 @@
                 #expect(simple == "outer")
             }
 
-            @Test("can add additional override", .dependency(\.intValue, 123))
-            func `additionalOverride`() {
+            @Test(.dependency(\.intValue, 123))
+            func `can add additional override`() {
                 @Dependency(\.simple) var simple
                 @Dependency(\.intValue) var intValue
                 #expect(simple == "outer")
                 #expect(intValue == 123)
             }
 
-            @Test("can replace outer override", .dependency(\.simple, "inner"))
-            func `replacesOuter`() {
+            @Test(.dependency(\.simple, "inner"))
+            func `can replace outer override`() {
                 @Dependency(\.simple) var simple
                 #expect(simple == "inner")
             }
@@ -157,8 +155,8 @@
                 #expect(modeAware == "test-default")
             }
 
-            @Test("override takes precedence over testValue", .dependency(\.modeAware, "overridden"))
-            func `overrideTakesPrecedence`() {
+            @Test(.dependency(\.modeAware, "overridden"))
+            func `override takes precedence over testValue`() {
                 @Dependency(\.modeAware) var modeAware
                 #expect(modeAware == "overridden")
             }

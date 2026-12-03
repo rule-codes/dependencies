@@ -24,7 +24,7 @@ extension DependencyConsumer {
         simple
     }
 
-    func fetchFromAPI(id: Int) async throws -> String {
+    func fetchFromAPI(id: Int) async throws(Witness.Unimplemented.Error) -> String {
         try await testAPI.fetch(id: id)
     }
 }
@@ -90,7 +90,7 @@ extension `Dependency Tests`.Test.Integration {
     func `Property wrapper works with nested scopes`() throws {
         let consumer = DependencyConsumer()
 
-        try withDependencies {
+        withDependencies {
             $0.simple = "outer"
         } operation: {
             #expect(consumer.getSimple() == "outer")
@@ -146,5 +146,20 @@ extension __DependencyValues {
     fileprivate var l1Only: String {
         get { self[L1OnlyKey.self] }
         set { self[L1OnlyKey.self] = newValue }
+    }
+}
+
+extension `Dependency Tests`.Test.Unit {
+    @Test
+    func `A held Sendable key path reads the dependency`() {
+        func read(_ path: some KeyPath<Dependency<Never>.Values, String> & Sendable) -> String {
+            Dependency(path).wrappedValue
+        }
+        withDependencies {
+            $0.simple = "held"
+        } operation: {
+            let path = \Dependency<Never>.Values.simple
+            #expect(read(path) == "held")
+        }
     }
 }
