@@ -1,20 +1,24 @@
-public import Dependencies
-public import Foundation
+#if FoundationExtensions
+    public import Dependencies
+    public import Foundation
 
-extension Calendar {
-    public enum Key: Dependency.Key {
+    extension Calendar {
+        public enum Key: Dependency.Key {
+        }
     }
-}
 
-extension Calendar.Key {
-    public typealias Value = Calendar
+    extension Calendar.Key {
+        public typealias Value = Calendar
 
-    public static var liveValue: Calendar { .autoupdatingCurrent }
-}
-
-extension Dependency.Values {
-    public var calendar: Calendar {
-        get { self[Calendar.Key.self] }
-        set { self[Calendar.Key.self] = newValue }
+        // swift-linter:disable:next compound identifier
+        // REASON: `liveValue` is Witness.Key's requirement; the lint misses the conformance inside `#if`.
+        public static var liveValue: Calendar { .autoupdatingCurrent }
     }
-}
+
+    extension Dependency.Values {
+        public var calendar: Calendar {
+            get { self[Calendar.Key.self] }
+            set { self[Calendar.Key.self] = newValue }
+        }
+    }
+#endif

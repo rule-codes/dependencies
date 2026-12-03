@@ -40,6 +40,7 @@ let package = Package(
     traits: [
         .trait(name: "RFC4122", description: "RFC 4122 UUID integration"),
         .trait(name: "Time", description: "Time integration"),
+        .trait(name: "FoundationExtensions", description: "Foundation Extensions integration"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/clock", branch: "main"),
