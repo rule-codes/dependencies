@@ -40,7 +40,6 @@ let package = Package(
     traits: [
         .trait(name: "RFC4122", description: "RFC 4122 UUID integration"),
         .trait(name: "Time", description: "Time integration"),
-        .trait(name: "FoundationExtensions", description: "Foundation Extensions integration"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/clock", branch: "main"),
@@ -50,8 +49,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main"),
         .package(url: "https://github.com/rule-codes/microsoft-windows-32", branch: "main"),
-        .package(url: "https://github.com/rule-codes/foundation-extensions", branch: "main"),
-        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -94,8 +91,7 @@ let package = Package(
         .target(
             name: "Dependencies Foundation Integration",
             dependencies: [
-                .target(name: "Dependencies"),
-                .product(name: "FoundationEssentials Extensions", package: "foundation-extensions"),
+                .target(name: "Dependencies")
             ],
             path: "Sources/Dependencies Foundation Integration"
         ),
@@ -148,15 +144,6 @@ let package = Package(
                 .target(name: "Dependencies Test Support"),
             ],
             path: "Tests/Dependencies Time Integration Tests"
-        ),
-        .testTarget(
-            name: "Dependencies Foundation Integration Tests",
-            dependencies: [
-                .target(name: "Dependencies Foundation Integration"),
-                .target(name: "Dependencies Test Support"),
-                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
-            ],
-            path: "Tests/Dependencies Foundation Integration Tests"
         ),
         .testTarget(
             name: "Dependencies Environment Integration Tests",

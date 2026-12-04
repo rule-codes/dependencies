@@ -1,4 +1,4 @@
-#if FoundationExtensions
+#if canImport(Foundation)
     public import Dependencies
     public import Foundation
 
