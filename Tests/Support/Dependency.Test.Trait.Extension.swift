@@ -1,6 +1,7 @@
 #if canImport(Testing) && compiler(>=6)
     public import Testing
     public import Dependencies
+    internal import Reference
 
     extension Trait where Self == __DependencyTestTrait {
 
@@ -9,10 +10,13 @@
         }
 
         public static func dependency<Value: Sendable>(
-            _ keyPath: some WritableKeyPath<__DependencyValues, Value> & Sendable,
+            _ keyPath: WritableKeyPath<__DependencyValues, Value>,
             _ value: @autoclosure @escaping @Sendable () -> Value
         ) -> Self {
-            Self { $0[keyPath: keyPath] = value() }
+            // swift-linter:disable:next unchecked call site
+            // REASON: a key path to a computed property of `Dependency.Values` is not inferred `Sendable`.
+            let kp = Reference.Sendability.Unchecked(__unchecked: keyPath)
+            return Self { $0[keyPath: kp.value] = value() }
         }
 
         public static func dependency<Key: Witness.Key>(
