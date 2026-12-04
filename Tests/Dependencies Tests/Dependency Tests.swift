@@ -16,7 +16,7 @@ extension `Dependency Tests` {
 
 private struct DependencyConsumer: Sendable {
     @Dependency(\.simple) var simple
-    @Dependency(\.testAPI) var testAPI
+    @Dependency(\.api) var api
 }
 
 extension DependencyConsumer {
@@ -25,7 +25,7 @@ extension DependencyConsumer {
     }
 
     func fetchFromAPI(id: Int) async throws(Witness.Unimplemented.Error) -> String {
-        try await testAPI.fetch(id: id)
+        try await api.fetch(id: id)
     }
 }
 
@@ -73,7 +73,7 @@ extension `Dependency Tests`.Test.`Edge Case` {
 
         try await withDependencies {
             $0.simple = "simple-override"
-            $0.testAPI = TestAPI(
+            $0.api = API(
                 fetch: { id in "api-override-\(id)" },
                 update: { _, _ in }
             )
@@ -110,7 +110,7 @@ extension `Dependency Tests`.Test.Integration {
         let consumer = DependencyConsumer()
 
         try await withDependencies {
-            $0.testAPI = TestAPI(
+            $0.api = API(
                 fetch: { id in "async-result-\(id)" },
                 update: { _, _ in }
             )
@@ -134,7 +134,7 @@ extension `Dependency Tests`.Test.`Edge Case` {
     @Test
     func `A dependency on an L1 key keeps the value in scope where it was created`() {
         let consumer = withDependencies {
-            $0[L1OnlyKey.self] = "created"
+            $0[Lower.self] = "created"
         } operation: {
             L1Consumer()
         }
@@ -144,8 +144,8 @@ extension `Dependency Tests`.Test.`Edge Case` {
 
 extension __DependencyValues {
     fileprivate var l1Only: String {
-        get { self[L1OnlyKey.self] }
-        set { self[L1OnlyKey.self] = newValue }
+        get { self[Lower.self] }
+        set { self[Lower.self] = newValue }
     }
 }
 

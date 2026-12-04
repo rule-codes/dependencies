@@ -1,7 +1,6 @@
 #if canImport(Testing) && compiler(>=6)
     public import Testing
     public import Dependencies
-    internal import Reference
 
     extension Trait where Self == __DependencyTestTrait {
 
@@ -10,11 +9,10 @@
         }
 
         public static func dependency<Value: Sendable>(
-            _ keyPath: WritableKeyPath<__DependencyValues, Value>,
+            _ keyPath: some WritableKeyPath<__DependencyValues, Value> & Sendable,
             _ value: @autoclosure @escaping @Sendable () -> Value
         ) -> Self {
-            let kp = Reference.Sendability.Unchecked(__unchecked: keyPath)
-            return Self { $0[keyPath: kp.value] = value() }
+            Self { $0[keyPath: keyPath] = value() }
         }
 
         public static func dependency<Key: Witness.Key>(

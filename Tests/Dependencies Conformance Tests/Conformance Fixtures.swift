@@ -2,7 +2,7 @@ import Clock_Concurrency
 import Dependencies
 import Synchronization
 
-enum GreetingKey: Dependency.Key {
+enum Greeting: Dependency.Key {
     static var liveValue: String { "live greeting" }
     static var testValue: String { "test greeting" }
     static var previewValue: String { "preview greeting" }
@@ -10,8 +10,8 @@ enum GreetingKey: Dependency.Key {
 
 extension Dependency.Values {
     var greeting: String {
-        get { self[GreetingKey.self] }
-        set { self[GreetingKey.self] = newValue }
+        get { self[Greeting.self] }
+        set { self[Greeting.self] = newValue }
     }
 }
 
@@ -39,14 +39,14 @@ extension Dependency.Values {
     }
 }
 
-enum TestOnlyKey: Witness.Key.Test {
+enum Probe: Witness.Key.Test {
     static var testValue: String { "only test" }
 }
 
 extension Dependency.Values {
     var testOnly: String {
-        get { self[TestOnlyKey.self] }
-        set { self[TestOnlyKey.self] = newValue }
+        get { self[Probe.self] }
+        set { self[Probe.self] = newValue }
     }
 }
 
@@ -78,31 +78,33 @@ final class Recorder<Element: Sendable>: Sendable {
     }
 }
 
-struct RecordingClock: Clock.Nonsending {
-    struct Instant: InstantProtocol {
-        var offset: Duration
+extension Clock {
+    struct Recording: Clock.Nonsending {
+        struct Instant: InstantProtocol {
+            var offset: Duration
 
-        func advanced(by duration: Duration) -> Self {
-            Self(offset: offset + duration)
+            func advanced(by duration: Duration) -> Self {
+                Self(offset: offset + duration)
+            }
+
+            func duration(to other: Self) -> Duration {
+                other.offset - offset
+            }
+
+            static func < (lhs: Self, rhs: Self) -> Bool {
+                lhs.offset < rhs.offset
+            }
         }
 
-        func duration(to other: Self) -> Duration {
-            other.offset - offset
+        let sleeps: Recorder<Duration>
+
+        var now: Instant { Instant(offset: .zero) }
+
+        var minimumResolution: Duration { .zero }
+
+        func sleep(until deadline: Instant, tolerance: Duration?) async {
+            sleeps.append(deadline.offset)
         }
-
-        static func < (lhs: Self, rhs: Self) -> Bool {
-            lhs.offset < rhs.offset
-        }
-    }
-
-    let sleeps: Recorder<Duration>
-
-    var now: Instant { Instant(offset: .zero) }
-
-    var minimumResolution: Duration { .zero }
-
-    func sleep(until deadline: Instant, tolerance: Duration?) async throws {
-        sleeps.append(deadline.offset)
     }
 }
 

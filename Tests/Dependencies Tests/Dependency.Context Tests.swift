@@ -15,7 +15,7 @@ extension `__DependencyContext Tests` {
 extension `__DependencyContext Tests`.Test.Unit {
     @Test
     func `Current returns default values outside scope`() async throws {
-        let value = Dependency<Never>.Context.current[SimpleKey.self]
+        let value = Dependency<Never>.Context.current[Simple.self]
 
         #expect(value == "live")
     }
@@ -57,9 +57,9 @@ extension `__DependencyContext Tests`.Test.Integration {
     func `Context delegates to Witness.Context`() async throws {
 
         Witness.Context.with { values in
-            values[SimpleKey.self] = "witness-override"
+            values[Simple.self] = "witness-override"
         } operation: {
-            let depValue = Dependency<Never>.Context.current[SimpleKey.self]
+            let depValue = Dependency<Never>.Context.current[Simple.self]
             #expect(depValue == "witness-override")
         }
     }
@@ -67,9 +67,9 @@ extension `__DependencyContext Tests`.Test.Integration {
     @Test
     func `Context surfaces L1-only override pushed by withDependencies`() throws {
         withDependencies {
-            $0[L1OnlyKey.self] = "l1-round-trip"
+            $0[Lower.self] = "l1-round-trip"
         } operation: {
-            let value = Dependency<Never>.Context.current[L1OnlyKey.self]
+            let value = Dependency<Never>.Context.current[Lower.self]
             #expect(value == "l1-round-trip")
         }
     }
@@ -79,7 +79,7 @@ extension `__DependencyContext Tests`.Test.Integration {
         withDependencies(mode: .test) { _ in
 
         } operation: {
-            let value = Dependency<Never>.Context.current[L1OnlyKey.self]
+            let value = Dependency<Never>.Context.current[Lower.self]
             #expect(value == "l1-test")
         }
     }

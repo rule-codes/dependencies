@@ -18,7 +18,7 @@ extension `__DependencyValues Tests`.Test.Unit {
         withDependencies(mode: .test) { _ in
 
         } operation: {
-            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            let value = Dependency<Never>.Context.current[Simple.self]
             #expect(value == "test")
         }
     }
@@ -26,9 +26,9 @@ extension `__DependencyValues Tests`.Test.Unit {
     @Test
     func `Subscript set stores value`() throws {
         withDependencies {
-            $0[SimpleKey.self] = "custom"
+            $0[Simple.self] = "custom"
         } operation: {
-            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            let value = Dependency<Never>.Context.current[Simple.self]
             #expect(value == "custom")
         }
     }
@@ -56,16 +56,16 @@ extension `__DependencyValues Tests`.Test.`Edge Case` {
     @Test
     func `Multiple keys can be set`() async throws {
         try await withDependencies {
-            $0[SimpleKey.self] = "first"
-            $0.testAPI = TestAPI(
+            $0[Simple.self] = "first"
+            $0.api = API(
                 fetch: { _ in "custom-fetch" },
                 update: { _, _ in }
             )
         } operation: {
-            let simple = Dependency<Never>.Context.current[SimpleKey.self]
+            let simple = Dependency<Never>.Context.current[Simple.self]
             #expect(simple == "first")
 
-            let api = Dependency<Never>.Context.current[TestAPI.self]
+            let api = Dependency<Never>.Context.current[API.self]
 
             let result = try await api.fetch(id: 1)
             #expect(result == "custom-fetch")
@@ -78,13 +78,13 @@ extension `__DependencyValues Tests`.Test.Integration {
     func `Values wrapper correctly delegates to Witness.Values`() throws {
 
         withDependencies {
-            $0[SimpleKey.self] = "stored"
+            $0[Simple.self] = "stored"
         } operation: {
 
-            let witnessValue = Witness.Context.current[SimpleKey.self]
+            let witnessValue = Witness.Context.current[Simple.self]
             #expect(witnessValue == "stored")
 
-            let depValue = Dependency<Never>.Context.current[SimpleKey.self]
+            let depValue = Dependency<Never>.Context.current[Simple.self]
             #expect(depValue == "stored")
         }
     }

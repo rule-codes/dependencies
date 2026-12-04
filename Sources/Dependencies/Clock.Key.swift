@@ -1,12 +1,13 @@
 internal import Clock_Concurrency
 public import Witnesses
 
-extension __DependencyValues {
-    internal enum ClockKey: Witness.Key {
+extension Clock {
+    /// The key of `Dependency.Values.clock`.
+    internal enum Key: Witness.Key {
     }
 }
 
-extension __DependencyValues.ClockKey {
+extension Clock.Key {
     typealias Value = Clock.`Any`<Duration>
 
     #if hasFeature(Embedded)

@@ -3,7 +3,7 @@ import Dependencies_Test_Support
 import Testing
 
 @Suite(.dependencies)
-struct `Task Propagation Tests` {
+struct `Propagation Tests` {
 
     @Test
     func `An unstructured task inherits the scope it was created in`() async {

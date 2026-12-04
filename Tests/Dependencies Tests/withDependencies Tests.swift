@@ -3,10 +3,10 @@ import Testing
 @testable import Dependencies
 
 @Suite
-struct `withDependencies Tests` {
+struct `Scope Tests` {
 }
 
-extension `withDependencies Tests` {
+extension `Scope Tests` {
     @Suite struct Test {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -14,13 +14,13 @@ extension `withDependencies Tests` {
     }
 }
 
-extension `withDependencies Tests`.Test.Unit {
+extension `Scope Tests`.Test.Unit {
     @Test
     func `Basic override works`() throws {
         let result = withDependencies {
-            $0[SimpleKey.self] = "overridden"
+            $0[Simple.self] = "overridden"
         } operation: {
-            Dependency<Never>.Context.current[SimpleKey.self]
+            Dependency<Never>.Context.current[Simple.self]
         }
 
         #expect(result == "overridden")
@@ -36,7 +36,7 @@ extension `withDependencies Tests`.Test.Unit {
 
         #expect(throws: TestError.self) {
             try withDependencies {
-                $0[SimpleKey.self] = "value"
+                $0[Simple.self] = "value"
             } operation: {
                 try throwingOp()
             }
@@ -49,40 +49,40 @@ extension `withDependencies Tests`.Test.Unit {
 
         } operation: {
             #expect(Dependency<Never>.Context.mode == .test)
-            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            let value = Dependency<Never>.Context.current[Simple.self]
             #expect(value == "test")
         }
     }
 }
 
-extension `withDependencies Tests`.Test.`Edge Case` {
+extension `Scope Tests`.Test.`Edge Case` {
     @Test
     func `Nested scopes work correctly`() throws {
         withDependencies {
-            $0[SimpleKey.self] = "outer"
+            $0[Simple.self] = "outer"
         } operation: {
-            #expect(Dependency<Never>.Context.current[SimpleKey.self] == "outer")
+            #expect(Dependency<Never>.Context.current[Simple.self] == "outer")
 
             withDependencies {
-                $0[SimpleKey.self] = "inner"
+                $0[Simple.self] = "inner"
             } operation: {
-                #expect(Dependency<Never>.Context.current[SimpleKey.self] == "inner")
+                #expect(Dependency<Never>.Context.current[Simple.self] == "inner")
             }
 
-            #expect(Dependency<Never>.Context.current[SimpleKey.self] == "outer")
+            #expect(Dependency<Never>.Context.current[Simple.self] == "outer")
         }
     }
 
     @Test
     func `Empty modification preserves existing values`() throws {
         withDependencies {
-            $0[SimpleKey.self] = "set"
+            $0[Simple.self] = "set"
         } operation: {
             withDependencies { _ in
 
             } operation: {
 
-                let value = Dependency<Never>.Context.current[SimpleKey.self]
+                let value = Dependency<Never>.Context.current[Simple.self]
                 #expect(value == "set")
             }
         }
@@ -98,14 +98,14 @@ extension `withDependencies Tests`.Test.`Edge Case` {
     }
 }
 
-extension `withDependencies Tests`.Test.Integration {
+extension `Scope Tests`.Test.Integration {
     @Test
     func `Async variant works`() async throws {
         let result = await withDependencies {
-            $0[SimpleKey.self] = "async-value"
+            $0[Simple.self] = "async-value"
         } operation: {
             await Elsewhere().visit()
-            return Dependency<Never>.Context.current[SimpleKey.self]
+            return Dependency<Never>.Context.current[Simple.self]
         }
 
         #expect(result == "async-value")
@@ -114,10 +114,10 @@ extension `withDependencies Tests`.Test.Integration {
     @Test
     func `Async with mode works`() async throws {
         withDependencies(mode: .preview) {
-            $0[SimpleKey.self] = "preview-override"
+            $0[Simple.self] = "preview-override"
         } operation: {
             #expect(Dependency<Never>.Context.mode == .preview)
-            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            let value = Dependency<Never>.Context.current[Simple.self]
             #expect(value == "preview-override")
         }
     }
@@ -125,12 +125,12 @@ extension `withDependencies Tests`.Test.Integration {
     @Test
     func `Context preserved across await points`() async throws {
         try await withDependencies {
-            $0.testAPI = TestAPI(
+            $0.api = API(
                 fetch: { id in "preserved-\(id)" },
                 update: { _, _ in }
             )
         } operation: {
-            let api = Dependency<Never>.Context.current[TestAPI.self]
+            let api = Dependency<Never>.Context.current[API.self]
             let result1 = try await api.fetch(id: 1)
             #expect(result1 == "preserved-1")
 
@@ -144,10 +144,10 @@ extension `withDependencies Tests`.Test.Integration {
     @Test
     func `Delegates to Witness.Context.with`() throws {
         withDependencies {
-            $0[SimpleKey.self] = "delegated"
+            $0[Simple.self] = "delegated"
         } operation: {
 
-            let witnessValue = Witness.Context.current[SimpleKey.self]
+            let witnessValue = Witness.Context.current[Simple.self]
             #expect(witnessValue == "delegated")
         }
     }

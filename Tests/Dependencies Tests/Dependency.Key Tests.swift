@@ -18,27 +18,27 @@ extension `Dependency.Key Tests`.Test.Unit {
     @Test
     func `Key is typealias for Witness.Key`() {
 
-        let _: any Dependency<Never>.Key.Type = SimpleKey.self
+        let _: any Dependency<Never>.Key.Type = Simple.self
         #expect(true)
     }
 
     @Test
     func `Key provides mode-based resolution`() throws {
 
-        let liveValue = SimpleKey.liveValue
+        let liveValue = Simple.liveValue
         #expect(liveValue == "live")
 
-        let testValue = SimpleKey.testValue
+        let testValue = Simple.testValue
         #expect(testValue == "test")
 
-        let previewValue = SimpleKey.previewValue
+        let previewValue = Simple.previewValue
         #expect(previewValue == "preview")
     }
 
     @Test
     func `Key default chain: testValue falls back to previewValue`() {
 
-        let testValue = TestOnlyKey.testValue
+        let testValue = Probe.testValue
         #expect(testValue == "test-only")
     }
 }
@@ -47,12 +47,12 @@ extension `Dependency.Key Tests`.Test.`Edge Case` {
     @Test
     func `Key with complex value type`() async throws {
         try await withDependencies {
-            $0.testAPI = TestAPI(
+            $0.api = API(
                 fetch: { id in "complex-\(id)" },
                 update: { _, _ in }
             )
         } operation: {
-            let api = Dependency<Never>.Context.current[TestAPI.self]
+            let api = Dependency<Never>.Context.current[API.self]
             let result = try await api.fetch(id: 42)
             #expect(result == "complex-42")
         }
@@ -61,9 +61,9 @@ extension `Dependency.Key Tests`.Test.`Edge Case` {
     @Test
     func `Key subscript access in Values`() throws {
         withDependencies {
-            $0[SimpleKey.self] = "subscript-value"
+            $0[Simple.self] = "subscript-value"
         } operation: {
-            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            let value = Dependency<Never>.Context.current[Simple.self]
             #expect(value == "subscript-value")
         }
     }
@@ -85,13 +85,13 @@ extension `Dependency.Key Tests`.Test.Integration {
 
         withDependencies(mode: .test) { _ in
         } operation: {
-            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            let value = Dependency<Never>.Context.current[Simple.self]
             #expect(value == "test")
         }
 
         withDependencies(mode: .preview) { _ in
         } operation: {
-            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            let value = Dependency<Never>.Context.current[Simple.self]
             #expect(value == "preview")
         }
     }
@@ -99,17 +99,17 @@ extension `Dependency.Key Tests`.Test.Integration {
     @Test
     func `Key override takes precedence over mode`() throws {
         withDependencies(mode: .test) {
-            $0[SimpleKey.self] = "explicit-override"
+            $0[Simple.self] = "explicit-override"
         } operation: {
-            let value = Dependency<Never>.Context.current[SimpleKey.self]
+            let value = Dependency<Never>.Context.current[Simple.self]
             #expect(value == "explicit-override")
         }
     }
 }
 
-enum TestOnlyKey: Dependency<Never>.Key {}
+enum Probe: Dependency<Never>.Key {}
 
-extension TestOnlyKey {
+extension Probe {
     static var liveValue: String { "live-fallback" }
     static var testValue: String { "test-only" }
 }

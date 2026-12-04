@@ -3,23 +3,23 @@ import Synchronization
 import Testing
 
 @Witness
-struct TestAPI: Sendable {
+struct API: Sendable {
     var fetch: @Sendable (_ id: Int) async throws(Witness.Unimplemented.Error) -> String
     var update:
         @Sendable (_ id: Int, _ value: String) async throws(Witness.Unimplemented.Error) ->
             Void
 }
 
-extension TestAPI: Dependency.Key {
-    static var liveValue: TestAPI {
-        TestAPI(
+extension API: Dependency.Key {
+    static var liveValue: API {
+        API(
             fetch: { id in "Live result for \(id)" },
             update: { _, _ in }
         )
     }
 
-    static var testValue: TestAPI {
-        TestAPI(
+    static var testValue: API {
+        API(
             fetch: { id in "Test result for \(id)" },
             update: { _, _ in }
         )
@@ -27,15 +27,15 @@ extension TestAPI: Dependency.Key {
 }
 
 extension Dependency.Values {
-    var testAPI: TestAPI {
-        get { self[TestAPI.self] }
-        set { self[TestAPI.self] = newValue }
+    var api: API {
+        get { self[API.self] }
+        set { self[API.self] = newValue }
     }
 }
 
-struct SimpleKey: Dependency.Key {}
+struct Simple: Dependency.Key {}
 
-extension SimpleKey {
+extension Simple {
     typealias Value = String
     static var liveValue: String { "live" }
     static var testValue: String { "test" }
@@ -44,8 +44,8 @@ extension SimpleKey {
 
 extension Dependency.Values {
     var simple: String {
-        get { self[SimpleKey.self] }
-        set { self[SimpleKey.self] = newValue }
+        get { self[Simple.self] }
+        set { self[Simple.self] = newValue }
     }
 }
 
@@ -134,7 +134,7 @@ extension Dependency.Values {
     }
 }
 
-struct CountingClient: Sendable {
+struct Incrementer: Sendable {
     private let _increment: @Sendable () -> Int
 
     init(_ increment: @escaping @Sendable () -> Int) {
@@ -142,13 +142,13 @@ struct CountingClient: Sendable {
     }
 }
 
-extension CountingClient {
+extension Incrementer {
     func increment() -> Int {
         _increment()
     }
 }
 
-/// A count that each call of a `CountingClient` raises by one.
+/// A count that each call of a `Incrementer` raises by one.
 private final class CallCount: Sendable {
     let raw = Atomic<Int>(0)
 }
@@ -162,19 +162,19 @@ extension CallCount {
 private enum CountingKey: Dependency.Key {}
 
 extension CountingKey {
-    static var liveValue: CountingClient {
+    static var liveValue: Incrementer {
         let count = CallCount()
-        return CountingClient { count.increment() }
+        return Incrementer { count.increment() }
     }
 
-    static var testValue: CountingClient {
+    static var testValue: Incrementer {
         let count = CallCount()
-        return CountingClient { count.increment() }
+        return Incrementer { count.increment() }
     }
 }
 
 extension Dependency.Values {
-    var counting: CountingClient {
+    var counting: Incrementer {
         get { self[CountingKey.self] }
         set { self[CountingKey.self] = newValue }
     }

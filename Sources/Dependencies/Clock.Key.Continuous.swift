@@ -2,12 +2,13 @@ internal import Clock_Concurrency
 public import Witnesses
 
 #if hasFeature(Embedded)
-    extension __DependencyValues {
-        internal enum ContinuousClockKey: Witness.Key.Test {
+    extension Clock.Key {
+        /// The key of `Dependency.Values.continuousClock`.
+        internal enum Continuous: Witness.Key.Test {
         }
     }
 
-    extension __DependencyValues.ContinuousClockKey {
+    extension Clock.Key.Continuous {
         typealias Value = Clock.Hosted
 
         static var testValue: Clock.Hosted {
@@ -15,12 +16,13 @@ public import Witnesses
         }
     }
 #else
-    extension __DependencyValues {
-        internal enum ContinuousClockKey: Witness.Key {
+    extension Clock.Key {
+        /// The key of `Dependency.Values.continuousClock`.
+        internal enum Continuous: Witness.Key {
         }
     }
 
-    extension __DependencyValues.ContinuousClockKey {
+    extension Clock.Key.Continuous {
         typealias Value = any Clock.Nonsending<Duration>
 
         static var liveValue: any Clock.Nonsending<Duration> { ContinuousClock() }
