@@ -1,16 +1,17 @@
 internal import Clock_Concurrency
 public import Witnesses
 
-extension __DependencyValues {
-    internal enum ClockKey: Witness.Key {
+extension Clock {
+    /// The key of `Dependency.Values.clock`.
+    internal enum Key: Witness.Key {
     }
 }
 
-extension __DependencyValues.ClockKey {
+extension Clock.Key {
     typealias Value = Clock.`Any`<Swift.Duration>
 
     #if hasFeature(Embedded)
-        static var liveValue: Clock.`Any`<Duration> { Clock.`Any`(Clock.Unimplemented()) }
+        static var liveValue: Clock.`Any`<Swift.Duration> { Clock.`Any`(Clock.Unimplemented()) }
     #else
         static var liveValue: Clock.`Any`<Swift.Duration> { Clock.`Any`(Swift::ContinuousClock()) }
     #endif

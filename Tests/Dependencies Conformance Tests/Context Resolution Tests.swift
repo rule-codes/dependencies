@@ -3,7 +3,7 @@ import Dependencies_Test_Support
 import Testing
 
 @Suite
-struct `Context Resolution Tests` {
+struct `Resolution Tests` {
 
     @Test(arguments: [
         (Dependency<Never>.Context.Mode.live, "live greeting"),

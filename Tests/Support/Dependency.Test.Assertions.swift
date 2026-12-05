@@ -4,8 +4,8 @@ public import Testing
 extension Dependency.Test {
 
     @inlinable
-    public static func assertMode(
-        _ expected: Dependency<Never>.Context.Mode,
+    public static func assert(
+        mode expected: Dependency<Never>.Context.Mode,
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let actual = Dependency<Never>.Context.mode
@@ -17,7 +17,7 @@ extension Dependency.Test {
     }
 
     @inlinable
-    public static func assertValue<V: Equatable & Sendable>(
+    public static func assert<V: Equatable & Sendable>(
         _ keyPath: KeyPath<Dependency<Never>.Values, V>,
         equals expected: V,
         sourceLocation: SourceLocation = #_sourceLocation
@@ -28,5 +28,27 @@ extension Dependency.Test {
             "Dependency value mismatch",
             sourceLocation: sourceLocation
         )
+    }
+}
+
+extension Dependency.Test {
+
+    @available(*, deprecated, renamed: "assert(mode:sourceLocation:)")
+    @inlinable
+    public static func assertMode(
+        _ expected: Dependency<Never>.Context.Mode,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        assert(mode: expected, sourceLocation: sourceLocation)
+    }
+
+    @available(*, deprecated, renamed: "assert(_:equals:sourceLocation:)")
+    @inlinable
+    public static func assertValue<V: Equatable & Sendable>(
+        _ keyPath: KeyPath<Dependency<Never>.Values, V>,
+        equals expected: V,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        assert(keyPath, equals: expected, sourceLocation: sourceLocation)
     }
 }

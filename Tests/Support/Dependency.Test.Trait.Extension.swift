@@ -13,6 +13,8 @@
             _ keyPath: WritableKeyPath<__DependencyValues, Value>,
             _ value: @autoclosure @escaping @Sendable () -> Value
         ) -> Self {
+            // swift-linter:disable:next unchecked call site
+            // REASON: a key path to a computed property of `Dependency.Values` is not inferred `Sendable`.
             let kp = Reference.Sendability.Unchecked(__unchecked: keyPath)
             return Self { $0[keyPath: kp.value] = value() }
         }

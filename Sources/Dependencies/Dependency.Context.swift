@@ -39,6 +39,8 @@ extension __DependencyContext {
 extension __DependencyContext {
 
     @inlinable
+    // swift-linter:disable:next compound identifier
+    // REASON: the name of witnesses' `Witness.Context.withEscaped(_:)`, which it forwards to.
     public static func withEscaped<R, E: Swift.Error>(
         _ operation: (Dependency<Never>.Continuation) throws(E) -> R
     ) throws(E) -> R {
@@ -46,6 +48,8 @@ extension __DependencyContext {
     }
 
     @inlinable
+    // swift-linter:disable:next compound identifier
+    // REASON: the name of witnesses' `Witness.Context.withEscaped(_:)`, which it forwards to.
     public static func withEscaped<R, E: Swift.Error>(
         _ operation: (Dependency<Never>.Continuation) async throws(E) -> R
     ) async throws(E) -> R {

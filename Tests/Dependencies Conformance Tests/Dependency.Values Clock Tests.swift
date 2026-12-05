@@ -4,13 +4,13 @@ import Dependencies_Test_Support
 import Testing
 
 @Suite
-struct `Dependency.Values Clock Tests` {
+struct `Values Tests` {
     @Suite struct Unit {}
     @Suite struct `Edge Case` {}
     @Suite struct Integration {}
 }
 
-extension `Dependency.Values Clock Tests`.Unit {
+extension `Values Tests`.Unit {
     @Test
     func `test mode resolves the clock to an immediate clock`() async throws {
 
@@ -44,7 +44,7 @@ extension `Dependency.Values Clock Tests`.Unit {
     }
 }
 
-extension `Dependency.Values Clock Tests`.Unit {
+extension `Values Tests`.Unit {
     @Test
     func `a dependency read through a closure sees the override`() async {
         let test = Clock.Test()
@@ -62,7 +62,7 @@ extension `Dependency.Values Clock Tests`.Unit {
     }
 }
 
-extension `Dependency.Values Clock Tests`.Unit {
+extension `Values Tests`.Unit {
     @Test
     func `test mode resolves the continuous clock to an immediate clock`() async throws {
         try await withDependencies(mode: .test) {
@@ -77,7 +77,7 @@ extension `Dependency.Values Clock Tests`.Unit {
     }
 }
 
-extension `Dependency.Values Clock Tests`.`Edge Case` {
+extension `Values Tests`.`Edge Case` {
     @Test
     func `sleeping for a zero duration returns immediately`() async throws {
         @Dependency(\.clock) var clock
@@ -90,7 +90,7 @@ extension `Dependency.Values Clock Tests`.`Edge Case` {
     }
 }
 
-extension `Dependency.Values Clock Tests`.Integration {
+extension `Values Tests`.Integration {
     @Test(.dependency(\.clock, Clock.`Any`(Clock.Immediate())))
     func `the dependency trait overrides the clock for a test`() async throws {
         @Dependency(\.clock) var clock

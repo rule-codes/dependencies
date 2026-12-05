@@ -3,7 +3,7 @@ import Dependencies_Test_Support
 import Testing
 
 @Suite(.dependencies)
-struct `Key Path Access Tests` {
+struct `Access Tests` {
 
     @Test
     func `A key path property wrapper reads the key's value`() {
@@ -52,7 +52,7 @@ struct `Key Path Access Tests` {
         withDependencies {
             $0.greeting = "shared"
         } operation: {
-            @Dependency(GreetingKey.self) var byType
+            @Dependency(Greeting.self) var byType
             @Dependency(\.greeting) var byKeyPath
             #expect(byType == byKeyPath)
             #expect(byType == "shared")
@@ -72,7 +72,7 @@ struct `Key Path Access Tests` {
     @Test
     func `The subscript and the key path address the same storage`() {
         withDependencies {
-            $0[GreetingKey.self] = "via subscript"
+            $0[Greeting.self] = "via subscript"
         } operation: {
             #expect(Dependency<Never>.Context.current.greeting == "via subscript")
         }

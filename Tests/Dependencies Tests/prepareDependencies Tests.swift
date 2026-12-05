@@ -4,10 +4,10 @@ import Witnesses
 @testable import Dependencies
 
 @Suite
-struct `prepareDependencies Tests` {
+struct `Prepare Tests` {
 }
 
-extension `prepareDependencies Tests` {
+extension `Prepare Tests` {
     @Suite struct Test {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -15,11 +15,11 @@ extension `prepareDependencies Tests` {
     }
 }
 
-extension `prepareDependencies Tests`.Test.Unit {
+extension `Prepare Tests`.Test.Unit {
     @Test
     func `Sync preparation runs without error`() {
         let result = prepareDependencies { store in
-            store.set(SimpleKey.self, value: "prepared")
+            store.set(Simple.self, value: "prepared")
         } operation: {
             "completed"
         }
@@ -30,7 +30,7 @@ extension `prepareDependencies Tests`.Test.Unit {
     @Test
     func `Async preparation runs without error`() async {
         let result = prepareDependencies { store in
-            store.set(SimpleKey.self, value: "async-prepared")
+            store.set(Simple.self, value: "async-prepared")
         } operation: {
             "async-completed"
         }
@@ -52,10 +52,10 @@ extension `prepareDependencies Tests`.Test.Unit {
     func `Store accepts values`() {
         prepareDependencies { store in
 
-            store.set(SimpleKey.self, value: "value1")
+            store.set(Simple.self, value: "value1")
             store.set(
-                TestAPI.self,
-                value: TestAPI(
+                API.self,
+                value: API(
                     fetch: { _ in "test" },
                     update: { _, _ in }
                 )
@@ -68,7 +68,7 @@ extension `prepareDependencies Tests`.Test.Unit {
     }
 }
 
-extension `prepareDependencies Tests`.Test.`Edge Case` {
+extension `Prepare Tests`.Test.`Edge Case` {
     @Test
     func `Empty preparation works`() {
         let result = prepareDependencies { _ in
@@ -83,10 +83,10 @@ extension `prepareDependencies Tests`.Test.`Edge Case` {
     @Test
     func `Nested preparations work`() {
         let result = prepareDependencies { store in
-            store.set(SimpleKey.self, value: "outer")
+            store.set(Simple.self, value: "outer")
         } operation: {
             prepareDependencies { store in
-                store.set(SimpleKey.self, value: "inner")
+                store.set(Simple.self, value: "inner")
             } operation: {
                 "nested"
             }
@@ -96,15 +96,15 @@ extension `prepareDependencies Tests`.Test.`Edge Case` {
     }
 }
 
-extension `prepareDependencies Tests`.Test.Integration {
+extension `Prepare Tests`.Test.Integration {
     @Test
     func `withDependencies works inside prepareDependencies`() {
         prepareDependencies { _ in
         } operation: {
             withDependencies {
-                $0[SimpleKey.self] = "override"
+                $0[Simple.self] = "override"
             } operation: {
-                let value = Dependency<Never>.Context.current[SimpleKey.self]
+                let value = Dependency<Never>.Context.current[Simple.self]
                 #expect(value == "override")
             }
         }
@@ -113,9 +113,9 @@ extension `prepareDependencies Tests`.Test.Integration {
     @Test
     func `Preparation store is accessible`() {
         prepareDependencies { store in
-            store.set(SimpleKey.self, value: "stored")
+            store.set(Simple.self, value: "stored")
 
-            let retrieved = store.get(SimpleKey.self)
+            let retrieved = store.get(Simple.self)
             #expect(retrieved == "stored")
         } operation: {
 
@@ -125,14 +125,14 @@ extension `prepareDependencies Tests`.Test.Integration {
     @Test
     func `Current preparation store available in operation`() {
         prepareDependencies { store in
-            store.set(SimpleKey.self, value: "current")
+            store.set(Simple.self, value: "current")
         } operation: {
 
             let currentStore = Witness.Preparation.current
             #expect(currentStore != nil)
 
             if let store = currentStore {
-                let value = store.get(SimpleKey.self)
+                let value = store.get(Simple.self)
                 #expect(value == "current")
             }
         }

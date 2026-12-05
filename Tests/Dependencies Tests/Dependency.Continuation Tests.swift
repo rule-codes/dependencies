@@ -35,11 +35,11 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         var capturedValue: String?
 
         withDependencies {
-            $0[SimpleKey.self] = "captured"
+            $0[Simple.self] = "captured"
         } operation: {
             Dependency<Never>.Context.withEscaped { continuation in
                 continuation.yield {
-                    capturedValue = Dependency<Never>.Context.current[SimpleKey.self]
+                    capturedValue = Dependency<Never>.Context.current[Simple.self]
                 }
             }
         }
@@ -52,7 +52,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         var savedContinuation: Dependency<Never>.Continuation?
 
         withDependencies {
-            $0[SimpleKey.self] = "escaped"
+            $0[Simple.self] = "escaped"
         } operation: {
             Dependency<Never>.Context.withEscaped { continuation in
                 savedContinuation = continuation
@@ -61,7 +61,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
 
         var capturedValue: String?
         savedContinuation?.yield {
-            capturedValue = Dependency<Never>.Context.current[SimpleKey.self]
+            capturedValue = Dependency<Never>.Context.current[Simple.self]
         }
 
         #expect(capturedValue == "escaped")
@@ -73,7 +73,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         var continuation2: Dependency<Never>.Continuation?
 
         withDependencies {
-            $0[SimpleKey.self] = "first"
+            $0[Simple.self] = "first"
         } operation: {
             Dependency<Never>.Context.withEscaped { cont in
                 continuation1 = cont
@@ -81,7 +81,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         }
 
         withDependencies {
-            $0[SimpleKey.self] = "second"
+            $0[Simple.self] = "second"
         } operation: {
             Dependency<Never>.Context.withEscaped { cont in
                 continuation2 = cont
@@ -92,11 +92,11 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         var value2: String?
 
         continuation1?.yield {
-            value1 = Dependency<Never>.Context.current[SimpleKey.self]
+            value1 = Dependency<Never>.Context.current[Simple.self]
         }
 
         continuation2?.yield {
-            value2 = Dependency<Never>.Context.current[SimpleKey.self]
+            value2 = Dependency<Never>.Context.current[Simple.self]
         }
 
         #expect(value1 == "first")
@@ -110,7 +110,7 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
         var savedContinuation: Dependency<Never>.Continuation?
 
         withDependencies {
-            $0[SimpleKey.self] = "async-captured"
+            $0[Simple.self] = "async-captured"
         } operation: {
             Dependency<Never>.Context.withEscaped { continuation in
                 savedContinuation = continuation
@@ -119,7 +119,7 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
 
         var capturedValue: String?
         savedContinuation?.yield {
-            capturedValue = Dependency<Never>.Context.current[SimpleKey.self]
+            capturedValue = Dependency<Never>.Context.current[Simple.self]
         }
 
         #expect(capturedValue == "async-captured")
@@ -150,14 +150,14 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
         var innerContinuation: Dependency<Never>.Continuation?
 
         withDependencies {
-            $0[SimpleKey.self] = "outer"
+            $0[Simple.self] = "outer"
         } operation: {
             Dependency<Never>.Context.withEscaped { cont in
                 outerContinuation = cont
             }
 
             withDependencies {
-                $0[SimpleKey.self] = "inner"
+                $0[Simple.self] = "inner"
             } operation: {
                 Dependency<Never>.Context.withEscaped { cont in
                     innerContinuation = cont
@@ -169,11 +169,11 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
         var innerValue: String?
 
         outerContinuation?.yield {
-            outerValue = Dependency<Never>.Context.current[SimpleKey.self]
+            outerValue = Dependency<Never>.Context.current[Simple.self]
         }
 
         innerContinuation?.yield {
-            innerValue = Dependency<Never>.Context.current[SimpleKey.self]
+            innerValue = Dependency<Never>.Context.current[Simple.self]
         }
 
         #expect(outerValue == "outer")

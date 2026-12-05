@@ -1,15 +1,23 @@
 import Foundation
 
-enum URLs {
+enum Fixture {
     static func url(_ string: String) -> URL? { URL(string: string) }
     static func file(_ path: String) -> URL { URL(fileURLWithPath: path) }
     static func string(_ url: URL) -> String { url.absoluteString }
 
-    static func envExample() throws -> URL {
+    struct Failure: Swift.Error {
+        let reason: String
+    }
+
+    static func example() throws(Failure) -> URL {
         let file = FileManager.default.temporaryDirectory
             .appendingPathComponent("environment-dependencies-\(UUID().uuidString).env")
-        try Data("APP_SECRET=\"deadbeefdeadbeefdeadbeefdeadbeef\"\nBASE_URL=\"http://localhost:8080\"\n".utf8)
-            .write(to: file)
+        do {
+            try Data("APP_SECRET=\"deadbeefdeadbeefdeadbeefdeadbeef\"\nBASE_URL=\"http://localhost:8080\"\n".utf8)
+                .write(to: file)
+        } catch {
+            throw Failure(reason: "\(error)")
+        }
         return file
     }
 

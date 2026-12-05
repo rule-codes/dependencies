@@ -11,7 +11,7 @@
 
             @Test
             func `dependencies trait sets test mode`() {
-                Dependency<Never>.Test.assertMode(.test)
+                Dependency<Never>.Test.assert(mode: .test)
             }
 
             @Test
@@ -77,14 +77,14 @@
 
             @Test(
                 .dependencies {
-                    $0.testAPI = TestAPI(
+                    $0.api = API(
                         fetch: { _ in "custom-fetch" },
                         update: { _, _ in }
                     )
                 }
             )
             func `dependencies closure can override witness types`() async throws {
-                @Dependency(\.testAPI) var api
+                @Dependency(\.api) var api
                 let result = try await api.fetch(id: 1)
                 #expect(result == "custom-fetch")
             }
@@ -171,26 +171,26 @@
     }
 
     extension __DependencyTestTrait.`L1 Scope`.Unit {
-        @Test(.dependencies { $0[L1OnlyKey.self] = "trait-l1-override" })
+        @Test(.dependencies { $0[Lower.self] = "trait-l1-override" })
         func `provideScope pushes an L1-only override into scope`() {
-            #expect(Dependency<Never>.Context.current[L1OnlyKey.self] == "trait-l1-override")
+            #expect(Dependency<Never>.Context.current[Lower.self] == "trait-l1-override")
         }
     }
 
     extension __DependencyTestTrait.`L1 Scope`.`Edge Case` {
 
-        @Suite(.dependencies { $0[L1OnlyKey.self] = "outer-l1" })
+        @Suite(.dependencies { $0[Lower.self] = "outer-l1" })
         struct `Nested L1 Override` {
             @Test
             func `outer scope sees the outer L1-only override`() {
-                #expect(Dependency<Never>.Context.current[L1OnlyKey.self] == "outer-l1")
+                #expect(Dependency<Never>.Context.current[Lower.self] == "outer-l1")
             }
 
-            @Suite(.dependencies { $0[L1OnlyKey.self] = "inner-l1" })
+            @Suite(.dependencies { $0[Lower.self] = "inner-l1" })
             struct `Inner Suite with Override` {
                 @Test
                 func `inner scope sees its own L1-only override, not the outer one`() {
-                    #expect(Dependency<Never>.Context.current[L1OnlyKey.self] == "inner-l1")
+                    #expect(Dependency<Never>.Context.current[Lower.self] == "inner-l1")
                 }
             }
         }
