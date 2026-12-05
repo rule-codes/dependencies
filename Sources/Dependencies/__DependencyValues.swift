@@ -13,7 +13,7 @@ extension __DependencyValues {
 extension __DependencyValues {
 
     public var context: Witness.Context.Mode {
-        get { _mode ?? Witness.Context.currentMode }
+        get { _mode ?? Witness.Context.mode }
         set { _mode = newValue }
     }
 }

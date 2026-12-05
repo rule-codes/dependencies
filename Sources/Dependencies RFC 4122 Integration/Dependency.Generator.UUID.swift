@@ -1,6 +1,6 @@
 #if RFC4122
     public import Dependencies
-    public import RFC_4122
+    public import IETF_RFC_4122
 
     extension __DependencyGenerator {
 

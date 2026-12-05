@@ -10,7 +10,7 @@ extension __DependencyContext {
     public typealias Mode = Witness.Context.Mode
 
     public static var mode: Mode {
-        Witness.Context.currentMode
+        Witness.Context.mode
     }
 
     public static var current: __DependencyValues {
@@ -44,7 +44,7 @@ extension __DependencyContext {
     public static func withEscaped<R, E: Swift.Error>(
         _ operation: (Dependency<Never>.Continuation) throws(E) -> R
     ) throws(E) -> R {
-        try Witness.Context.withEscaped(operation)
+        try Witness.Context.escape(operation)
     }
 
     @inlinable
@@ -53,6 +53,6 @@ extension __DependencyContext {
     public static func withEscaped<R, E: Swift.Error>(
         _ operation: (Dependency<Never>.Continuation) async throws(E) -> R
     ) async throws(E) -> R {
-        try await Witness.Context.withEscaped(operation)
+        try await Witness.Context.escape(operation)
     }
 }

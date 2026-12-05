@@ -65,7 +65,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Dependencies"),
                 .product(name: "Witnesses", package: "witnesses"),
-                .product(name: "RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
             ],
             path: "Sources/Dependencies RFC 4122 Integration"
         ),

@@ -6,7 +6,7 @@ public import Witnesses
 public func withEscapedDependencies<R, E: Swift.Error>(
     _ operation: (Witness.Context.Escaped) throws(E) -> R
 ) throws(E) -> R {
-    try Witness.Context.withEscaped(operation)
+    try Witness.Context.escape(operation)
 }
 
 @inlinable
@@ -15,5 +15,5 @@ public func withEscapedDependencies<R, E: Swift.Error>(
 public func withEscapedDependencies<R, E: Swift.Error>(
     _ operation: (Witness.Context.Escaped) async throws(E) -> R
 ) async throws(E) -> R {
-    try await Witness.Context.withEscaped(operation)
+    try await Witness.Context.escape(operation)
 }

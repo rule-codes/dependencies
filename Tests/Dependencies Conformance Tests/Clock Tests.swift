@@ -14,7 +14,7 @@ struct `Clock Tests` {
 
     @Test
     func `An overriding clock receives the sleeps`() async throws {
-        let sleeps = Recorder<Duration>()
+        let sleeps = Recorder<Swift.Duration>()
         try await withDependencies {
             $0.continuousClock = Clock.Recording(sleeps: sleeps)
         } operation: {

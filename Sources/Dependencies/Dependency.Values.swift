@@ -44,7 +44,7 @@ extension __DependencyValues {
 extension __DependencyValues {
 
     @inlinable
-    public subscript<K: __DependencyKey>(key: K.Type) -> K.Value
+    public subscript<K: Dependency::Dependency.Key>(key: K.Type) -> K.Value
     where K.Value: Copyable & Escapable {
         get {
             var l1Values = _l1Values

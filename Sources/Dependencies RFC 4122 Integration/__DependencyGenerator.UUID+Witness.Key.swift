@@ -1,6 +1,6 @@
 #if RFC4122
     public import Dependencies
-    import RFC_4122
+    import IETF_RFC_4122
     public import Witnesses
 
     extension __DependencyGenerator.UUID: Witness.Key {

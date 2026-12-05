@@ -23,7 +23,7 @@
             #if os(Windows)
                 Windows.`32`.Kernel.Time.realtime()
             #else
-                ISO.`9945`.Kernel.Time.realtime()
+                Time.Instant.realtime()
             #endif
         }
     }
