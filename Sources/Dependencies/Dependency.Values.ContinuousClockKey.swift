@@ -21,10 +21,10 @@ public import Witnesses
     }
 
     extension __DependencyValues.ContinuousClockKey {
-        typealias Value = any Clock.Nonsending<Duration>
+        typealias Value = any Clock.Nonsending<Swift.Duration>
 
-        static var liveValue: any Clock.Nonsending<Duration> { ContinuousClock() }
+        static var liveValue: any Clock.Nonsending<Swift.Duration> { ContinuousClock() }
 
-        static var testValue: any Clock.Nonsending<Duration> { Clock.Immediate() }
+        static var testValue: any Clock.Nonsending<Swift.Duration> { Clock.Immediate() }
     }
 #endif

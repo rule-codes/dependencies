@@ -80,13 +80,13 @@ final class Recorder<Element: Sendable>: Sendable {
 
 struct RecordingClock: Clock.Nonsending {
     struct Instant: InstantProtocol {
-        var offset: Duration
+        var offset: Swift.Duration
 
-        func advanced(by duration: Duration) -> Self {
+        func advanced(by duration: Swift.Duration) -> Self {
             Self(offset: offset + duration)
         }
 
-        func duration(to other: Self) -> Duration {
+        func duration(to other: Self) -> Swift.Duration {
             other.offset - offset
         }
 
@@ -95,13 +95,13 @@ struct RecordingClock: Clock.Nonsending {
         }
     }
 
-    let sleeps: Recorder<Duration>
+    let sleeps: Recorder<Swift.Duration>
 
     var now: Instant { Instant(offset: .zero) }
 
-    var minimumResolution: Duration { .zero }
+    var minimumResolution: Swift.Duration { .zero }
 
-    func sleep(until deadline: Instant, tolerance: Duration?) async throws {
+    func sleep(until deadline: Instant, tolerance: Swift.Duration?) async throws {
         sleeps.append(deadline.offset)
     }
 }

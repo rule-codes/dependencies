@@ -41,8 +41,8 @@
                 }
             } operation: {
                 @Dependency(\.date) var date
-                #expect(date.now.secondsSinceUnixEpoch == 1)
-                #expect(date.now.secondsSinceUnixEpoch == 2)
+                #expect(date.now.seconds == 1)
+                #expect(date.now.seconds == 2)
             }
         }
 
@@ -64,7 +64,7 @@
                     @Dependency(\.date) var date
                     let first = date.now
                     let second = date.now
-                    #expect(first.secondsSinceUnixEpoch > 1_600_000_000)
+                    #expect(first.seconds > 1_600_000_000)
                     #expect(!(second < first))
                 }
             )
